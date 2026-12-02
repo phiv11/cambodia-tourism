@@ -15,11 +15,14 @@ class DashboardController extends Controller
     public function index(): JsonResponse
     {
         $stats = [
-            'destinations' => Destination::count(),
-            'provinces' => Province::count(),
-            'categories' => Category::count(),
-            'users' => User::count(),
-            'reviews' => Review::count(),
+            'total_destinations' => Destination::count(),
+            'total_provinces' => Province::count(),
+            'total_categories' => Category::count(),
+            'total_users' => User::count(),
+            'total_reviews' => Review::count(),
+            'published' => Destination::where('status', 'published')->count(),
+            'draft' => Destination::where('status', 'draft')->count(),
+            'avg_rating' => round((float) Review::avg('rating'), 1),
         ];
 
         $recentDestinations = Destination::with([

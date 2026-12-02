@@ -41,21 +41,29 @@ export default function Dashboard({ onLogout }) {
 
       const response = await api.get("/dashboard");
 
-      let payload = {};
-      if (response.data?.data?.data) {
-        payload = response.data.data.data;
-      } else if (response.data?.data && !Array.isArray(response.data.data)) {
-        payload = response.data.data;
-      } else if (response.data && !Array.isArray(response.data)) {
-        payload = response.data;
-      }
+      const body = response.data ?? {};
+      const data = body.data ?? body;
+      const source =
+        data.stats && typeof data.stats === "object" ? data.stats : data;
+
+      const recent = Array.isArray(data.recent_destinations)
+        ? data.recent_destinations
+        : Array.isArray(body.recent_destinations)
+          ? body.recent_destinations
+          : [];
 
       setStats({
         ...initialStats,
-        ...payload,
-        recent_destinations: Array.isArray(payload.recent_destinations)
-          ? payload.recent_destinations
-          : [],
+        total_destinations:
+          source.total_destinations ?? source.destinations ?? 0,
+        total_provinces: source.total_provinces ?? source.provinces ?? 0,
+        total_categories: source.total_categories ?? source.categories ?? 0,
+        total_users: source.total_users ?? source.users ?? 0,
+        total_reviews: source.total_reviews ?? source.reviews ?? 0,
+        published: source.published ?? 0,
+        draft: source.draft ?? 0,
+        avg_rating: source.avg_rating ?? 0,
+        recent_destinations: recent,
       });
     } catch (err) {
       console.error("Dashboard load error:", err);
