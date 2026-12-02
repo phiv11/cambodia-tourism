@@ -160,7 +160,7 @@ export default function Dashboard({ onLogout }) {
 
       {loading ? (
         <div className="content-card">
-          <p className="empty-message">Loading dashboard...</p>
+          <p className="empty-message">Loading dashboard....</p>
         </div>
       ) : (
         <>
