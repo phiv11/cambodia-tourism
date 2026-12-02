@@ -8,6 +8,8 @@ import Destinations from "./pages/Destinations";
 import Provinces from "./pages/Provinces";
 import Categories from "./pages/Categories";
 import Reviews from "./pages/Reviews";
+import Users from "./pages/Users";
+import Profile from "./pages/Profile";
 
 // Protected page
 function ProtectedRoute({ children }) {
@@ -64,6 +66,12 @@ export default function App() {
           }
         />
         <Route
+          path="/settings"
+          element={
+            <Profile onLogout={handleLogout} onProfileUpdated={setUser} />
+          }
+        />
+        <Route
           path="/dashboard"
           element={
             <ProtectedRoute>
@@ -108,6 +116,16 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Reviews onLogout={handleLogout} />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Users */}
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute>
+              <Users onLogout={handleLogout} />
             </ProtectedRoute>
           }
         />

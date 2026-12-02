@@ -16,6 +16,7 @@ class UserSeeder extends Seeder
                 'name' => 'Phiv',
                 'email' => 'phiv123@gmail.com',
                 'password' => Hash::make('phiv123'),
+                'role' => 'admin',
             ]
         );
     }

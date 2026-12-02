@@ -9,6 +9,8 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Settings,
+  Users,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -115,6 +117,20 @@ export default function AdminLayout({ children, onLogout }) {
             );
           })}
         </nav>
+        <NavLink
+          to="/users"
+          className={({ isActive }) => `menu-item ${isActive ? "active" : ""}`}
+        >
+          <Users size={20} />
+          <span>Users</span>
+        </NavLink>
+        <NavLink
+          to="/settings"
+          className={({ isActive }) => `menu-item ${isActive ? "active" : ""}`}
+        >
+          <Settings size={20} />
+          <span>Settings</span>
+        </NavLink>
 
         {/* Sidebar Bottom */}
         <div className="sidebar-bottom">
