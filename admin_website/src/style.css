@@ -1365,6 +1365,39 @@ button:disabled {
   margin-bottom: 18px;
 }
 
+.destination-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.destination-filters select {
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  outline: none;
+}
+
+.destination-filters select:focus {
+  border-color: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .destination-filters {
+    flex-direction: column;
+  }
+
+  .destination-filters select {
+    width: 100%;
+  }
+}
+
+
 
 
 }

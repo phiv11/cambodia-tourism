@@ -11,27 +11,44 @@ class DestinationController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Destination::with(['province', 'category']);
+        $query = Destination::with([
+            'province',
+            'category',
+        ]);
 
+        // Search Khmer and English titles
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
                 $q->where('title_km', 'like', "%{$search}%")
-                    ->orWhere('title_en', 'like', "%{$search}%");
+                    ->orWhere('title_en', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
             });
         }
 
+        // Filter Province
         if ($request->filled('province_id')) {
-            $query->where('province_id', $request->province_id);
+            $query->where(
+                'province_id',
+                $request->province_id
+            );
         }
 
+        // Filter Category
         if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+            $query->where(
+                'category_id',
+                $request->category_id
+            );
         }
 
+        // Filter Status
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->where(
+                'status',
+                $request->status
+            );
         }
 
         return response()->json([

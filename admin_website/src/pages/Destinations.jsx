@@ -1,14 +1,5 @@
-
 import { useCallback, useEffect, useState } from "react";
-import {
-  Plus,
-  Search,
-  Edit,
-  Trash2,
-  MapPin,
-  X,
-  ImagePlus,
-} from "lucide-react";
+import { Plus, Search, Edit, Trash2, MapPin, X, ImagePlus } from "lucide-react";
 
 import api from "../api/axios";
 import AdminLayout from "../layouts/AdminLayout";
@@ -16,6 +7,10 @@ import DestinationForm from "../components/DestinationForm";
 import { getImageUrl, initialForm } from "../utils/helpers";
 
 export default function Destinations({ onLogout }) {
+  const [provinceFilter, setProvinceFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+
   const [destinations, setDestinations] = useState([]);
   const [provinces, setProvinces] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -39,14 +34,18 @@ export default function Destinations({ onLogout }) {
       setLoading(true);
       setError("");
 
-      const [destRes, provinceRes, categoryRes] =
-        await Promise.all([
-          api.get("/destinations", {
-            params: { search: searchTerm || undefined },
-          }),
-          api.get("/provinces"),
-          api.get("/categories"),
-        ]);
+      const [destRes, provinceRes, categoryRes] = await Promise.all([
+        api.get("/destinations", {
+          params: {
+            search: searchTerm || undefined,
+            province_id: provinceFilter || undefined,
+            category_id: categoryFilter || undefined,
+            status: statusFilter || undefined,
+          },
+        }),
+        api.get("/provinces"),
+        api.get("/categories"),
+      ]);
 
       const destinationData = destRes.data?.data;
 
@@ -55,7 +54,7 @@ export default function Destinations({ onLogout }) {
           ? destinationData
           : Array.isArray(destinationData?.data)
             ? destinationData.data
-            : []
+            : [],
       );
 
       const provinceData = provinceRes.data?.data;
@@ -66,7 +65,7 @@ export default function Destinations({ onLogout }) {
           ? provinceData
           : Array.isArray(provinceData?.data)
             ? provinceData.data
-            : []
+            : [],
       );
 
       setCategories(
@@ -74,19 +73,16 @@ export default function Destinations({ onLogout }) {
           ? categoryData
           : Array.isArray(categoryData?.data)
             ? categoryData.data
-            : []
+            : [],
       );
     } catch (err) {
       console.error(err);
 
-      setError(
-        err.response?.data?.message ||
-        "Cannot connect to Laravel API."
-      );
+      setError(err.response?.data?.message || "Cannot connect to Laravel API.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [provinceFilter, categoryFilter, statusFilter]);
 
   useEffect(() => {
     loadData();
@@ -155,11 +151,7 @@ export default function Destinations({ onLogout }) {
 
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
       setError("Only JPG, PNG and WEBP images are allowed.");
@@ -207,10 +199,7 @@ export default function Destinations({ onLogout }) {
         // Laravel handles PUT through POST + _method
         data.append("_method", "PUT");
 
-        await api.post(
-          `/destinations/${editingId}`,
-          data
-        );
+        await api.post(`/destinations/${editingId}`, data);
 
         alert("Destination updated successfully!");
       } else {
@@ -230,8 +219,7 @@ export default function Destinations({ onLogout }) {
       setError(
         errors
           ? Object.values(errors).flat().join("\n")
-          : err.response?.data?.message ||
-            "Failed to save destination."
+          : err.response?.data?.message || "Failed to save destination.",
       );
     } finally {
       setSaving(false);
@@ -241,7 +229,7 @@ export default function Destinations({ onLogout }) {
   // Delete destination
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this destination?"
+      "Are you sure you want to delete this destination?",
     );
 
     if (!confirmDelete) return;
@@ -255,15 +243,64 @@ export default function Destinations({ onLogout }) {
     } catch (err) {
       console.error(err);
 
-      setError(
-        err.response?.data?.message ||
-        "Failed to delete destination."
-      );
+      setError(err.response?.data?.message || "Failed to delete destination.");
     }
   };
 
   return (
     <AdminLayout onLogout={onLogout}>
+      {/* Filters */}
+
+<div className="destination-filters">
+
+  <select
+    value={provinceFilter}
+    onChange={(e) => setProvinceFilter(e.target.value)}
+  >
+    <option value="">All Provinces</option>
+
+    {provinces.map((province) => (
+      <option key={province.id} value={province.id}>
+        {province.name_en}
+      </option>
+    ))}
+  </select>
+
+  <select
+    value={categoryFilter}
+    onChange={(e) => setCategoryFilter(e.target.value)}
+  >
+    <option value="">All Categories</option>
+
+    {categories.map((category) => (
+      <option key={category.id} value={category.id}>
+        {category.name_en}
+      </option>
+    ))}
+  </select>
+
+  <select
+    value={statusFilter}
+    onChange={(e) => setStatusFilter(e.target.value)}
+  >
+    <option value="">All Status</option>
+    <option value="published">Published</option>
+    <option value="draft">Draft</option>
+  </select>
+
+  <button
+    className="btn-secondary"
+    onClick={() => {
+      setProvinceFilter("");
+      setCategoryFilter("");
+      setStatusFilter("");
+      setSearch("");
+    }}
+  >
+    Reset Filters
+  </button>
+
+</div>
 
       {/* Page Heading */}
       <div className="page-heading">
@@ -272,25 +309,17 @@ export default function Destinations({ onLogout }) {
           <p>Manage Cambodia tourism destinations.</p>
         </div>
 
-        <button
-          className="btn-primary"
-          onClick={openCreate}
-        >
+        <button className="btn-primary" onClick={openCreate}>
           <Plus size={18} />
           Add Destination
         </button>
       </div>
 
       {/* Error Message */}
-      {error && (
-        <div className="error-message">
-          {error}
-        </div>
-      )}
+      {error && <div className="error-message">{error}</div>}
 
       {/* Statistics */}
       <div className="stats-grid">
-
         <div className="stat-card">
           <MapPin size={24} />
 
@@ -309,44 +338,31 @@ export default function Destinations({ onLogout }) {
           <h2>{categories.length}</h2>
           <p>Tourism Categories</p>
         </div>
-
       </div>
 
       {/* Destination Table */}
       <div className="content-card">
-
         <div className="table-toolbar">
           <h3>All Destinations</h3>
 
-          <form
-            className="search-box"
-            onSubmit={handleSearch}
-          >
+          <form className="search-box" onSubmit={handleSearch}>
             <Search size={18} />
 
             <input
               placeholder="Search destination..."
               value={search}
-              onChange={(e) =>
-                setSearch(e.target.value)
-              }
+              onChange={(e) => setSearch(e.target.value)}
             />
 
-            <button type="submit">
-              Search
-            </button>
+            <button type="submit">Search</button>
           </form>
         </div>
 
         {loading ? (
-          <p className="empty-message">
-            Loading destinations...
-          </p>
+          <p className="empty-message">Loading destinations...</p>
         ) : (
           <div className="table-responsive">
-
             <table>
-
               <thead>
                 <tr>
                   <th>Destination</th>
@@ -358,24 +374,17 @@ export default function Destinations({ onLogout }) {
               </thead>
 
               <tbody>
-
                 {destinations.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan="5"
-                      className="empty-message"
-                    >
+                    <td colSpan="5" className="empty-message">
                       No destinations found.
                     </td>
                   </tr>
                 ) : (
                   destinations.map((item) => (
-
                     <tr key={item.id}>
-
                       <td>
                         <div className="destination-name">
-
                           {item.image ? (
                             <img
                               src={getImageUrl(item.image)}
@@ -389,25 +398,16 @@ export default function Destinations({ onLogout }) {
                           )}
 
                           <div>
-                            <strong>
-                              {item.title_en}
-                            </strong>
+                            <strong>{item.title_en}</strong>
 
-                            <small>
-                              {item.title_km}
-                            </small>
+                            <small>{item.title_km}</small>
                           </div>
-
                         </div>
                       </td>
 
-                      <td>
-                        {item.province?.name_en || "-"}
-                      </td>
+                      <td>{item.province?.name_en || "-"}</td>
 
-                      <td>
-                        {item.category?.name_en || "-"}
-                      </td>
+                      <td>{item.category?.name_en || "-"}</td>
 
                       <td>
                         <span className={`status ${item.status}`}>
@@ -417,7 +417,6 @@ export default function Destinations({ onLogout }) {
 
                       <td>
                         <div className="action-buttons">
-
                           <button
                             className="btn-edit"
                             onClick={() => openEdit(item)}
@@ -428,45 +427,28 @@ export default function Destinations({ onLogout }) {
 
                           <button
                             className="btn-delete"
-                            onClick={() =>
-                              handleDelete(item.id)
-                            }
+                            onClick={() => handleDelete(item.id)}
                             title="Delete"
                           >
                             <Trash2 size={17} />
                           </button>
-
                         </div>
                       </td>
-
                     </tr>
-
                   ))
                 )}
-
               </tbody>
-
             </table>
-
           </div>
         )}
-
       </div>
 
       {/* Add / Edit Modal */}
       {showForm && (
-
         <div className="modal-overlay">
-
           <div className="modal-card">
-
             <div className="modal-header">
-
-              <h2>
-                {editingId
-                  ? "Edit Destination"
-                  : "Add New Destination"}
-              </h2>
+              <h2>{editingId ? "Edit Destination" : "Add New Destination"}</h2>
 
               <button
                 type="button"
@@ -475,12 +457,10 @@ export default function Destinations({ onLogout }) {
               >
                 <X />
               </button>
-
             </div>
 
             {/* Image Upload */}
             <div className="destination-image-upload">
-
               <label>
                 <ImagePlus size={18} />
                 Destination Image
@@ -494,7 +474,6 @@ export default function Destinations({ onLogout }) {
 
               {preview && (
                 <div className="image-preview-wrapper">
-
                   <img
                     src={preview}
                     alt="Destination Preview"
@@ -509,14 +488,10 @@ export default function Destinations({ onLogout }) {
                     <X size={16} />
                     Remove selected image
                   </button>
-
                 </div>
               )}
 
-              <small>
-                JPG, PNG or WEBP. Maximum size: 5MB.
-              </small>
-
+              <small>JPG, PNG or WEBP. Maximum size: 5MB.</small>
             </div>
 
             {/* Existing Destination Form */}
@@ -530,13 +505,9 @@ export default function Destinations({ onLogout }) {
               editing={Boolean(editingId)}
               saving={saving}
             />
-
           </div>
-
         </div>
-
       )}
-
     </AdminLayout>
   );
 }
